@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Launchpad Survival Study — How Many Solana Pools Survive?</title>
+<meta name="description" content="Of the Solana pools created 7 and 30 days ago, how many still have real liquidity today — and does it depend on the launch venue? A CoinGecko-data study.">
+<style>
+  :root {
+    --bg: #07090c;
+    --bg-soft: #0b0f13;
+    --panel: #0e1319;
+    --panel-2: #111820;
+    --line: #1d2833;
+    --line-soft: #16202a;
+    --text: #e8f0ea;
+    --muted: #8a9aa5;
+    --faint: #5c6b77;
+    --lime: #8dc63f;
+    --lime-bright: #a8e04f;
+    --lime-dim: rgba(141, 198, 63, 0.14);
+    --purple: #9945ff;
+    --purple-dim: rgba(153, 69, 255, 0.16);
+    --amber: #f0a832;
+    --amber-dim: rgba(240, 168, 50, 0.13);
+    --red: #ff5c7a;
+    --red-dim: rgba(255, 92, 122, 0.12);
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background:
+      radial-gradient(900px 480px at 85% -10%, rgba(153, 69, 255, 0.13), transparent 60%),
+      radial-gradient(800px 420px at 8% 0%, rgba(141, 198, 63, 0.10), transparent 55%),
+      var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    min-height: 100vh;
+  }
+  a { color: var(--lime-bright); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+  /* ---------- top bar ---------- */
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(7, 9, 12, 0.86);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .top-in { display: flex; align-items: center; gap: 16px; min-height: 58px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); }
+  .brand:hover { text-decoration: none; }
+  .brand-mark {
+    width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 1.05rem; color: #0b0f13;
+    background: linear-gradient(135deg, var(--lime), var(--lime-bright) 55%, var(--purple));
+  }
+  .brand b { display: block; font-size: 0.98rem; letter-spacing: 0.14em; line-height: 1.1; }
+  .brand i { display: block; font-style: normal; font-size: 0.66rem; letter-spacing: 0.28em; color: var(--muted); }
+  .top-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 0.72rem; font-weight: 700; letter-spacing: 0.18em; color: var(--lime-bright);
+    border: 1px solid rgba(141, 198, 63, 0.4); background: var(--lime-dim);
+    padding: 5px 11px; border-radius: 999px;
+  }
+  .pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--lime); animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(141, 198, 63, 0.55); } 55% { box-shadow: 0 0 0 6px rgba(141, 198, 63, 0); } }
+  .top-link {
+    font-size: 0.85rem; font-weight: 600; color: var(--muted);
+    border: 1px solid var(--line); background: transparent;
+    padding: 6px 12px; border-radius: 999px; white-space: nowrap;
+  }
+  .top-link:hover { color: var(--text); border-color: var(--lime); text-decoration: none; }
+
+  /* ---------- hero ---------- */
+  .hero { padding: 44px 0 6px; }
+  .badge {
+    display: inline-block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.16em;
+    color: var(--lime-bright); border: 1px solid rgba(141, 198, 63, 0.4);
+    background: var(--lime-dim); border-radius: 999px; padding: 5px 12px; margin-bottom: 14px;
+  }
+  h1 { font-size: 2.5rem; line-height: 1.12; margin: 0 0 12px; letter-spacing: -0.02em; max-width: 20ch; }
+  h1 .accent { color: var(--lime-bright); }
+  h1 .accent2 { color: #c9a2ff; }
+  .sub { color: var(--muted); margin: 0 0 8px; font-size: 1.05rem; max-width: 62ch; }
+  .takeaway {
+    margin: 18px 0 22px; max-width: 68ch; font-size: 1.12rem; line-height: 1.5;
+    border-left: 3px solid var(--lime); padding: 2px 0 2px 14px;
+  }
+  .takeaway b { color: var(--lime-bright); }
+  .takeaway .warn { color: var(--amber); }
+  .meta { color: var(--faint); font-size: 0.86rem; margin: 0 0 4px; }
+
+  /* ---------- stat cards ---------- */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 18px; }
+  .stat {
+    background: linear-gradient(180deg, var(--panel-2), var(--panel));
+    border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 14px 16px 12px; position: relative; overflow: hidden;
+  }
+  .stat::before {
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+    background: linear-gradient(180deg, var(--lime), var(--purple));
+  }
+  .stat b { display: block; font-size: 1.7rem; line-height: 1.1; letter-spacing: -0.02em; }
+  .stat b .small { font-size: 1rem; color: var(--muted); font-weight: 600; }
+  .stat span { color: var(--muted); font-size: 0.82rem; }
+  .stat em { display: block; font-style: normal; color: var(--faint); font-size: 0.74rem; margin-top: 2px; }
+  .stat.hero-stat b { color: var(--lime-bright); }
+  .stat.hero-stat2 b { color: #c9a2ff; }
+
+  /* ---------- sections ---------- */
+  main { padding: 26px 0 8px; }
+  .section-head { display: flex; align-items: baseline; gap: 12px; margin: 18px 0 16px; flex-wrap: wrap; }
+  .section-head h2 { font-size: 1.25rem; margin: 0; letter-spacing: 0.02em; }
+  .section-head h2::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 2px; background: var(--lime); margin-right: 9px; }
+  .section-head p { color: var(--muted); font-size: 0.88rem; margin: 0; }
+  .panel {
+    background: linear-gradient(180deg, var(--panel-2), var(--panel));
+    border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 22px; margin: 0 0 26px;
+  }
+  .panel h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .panel h3 .tag {
+    font-size: 0.68rem; font-weight: 700; letter-spacing: 0.12em; color: #d9b8ff;
+    background: var(--purple-dim); border: 1px solid rgba(153, 69, 255, 0.4);
+    padding: 2px 8px; border-radius: 999px; vertical-align: middle; margin-left: 8px;
+  }
+  .panel .panel-sub { color: var(--muted); font-size: 0.9rem; margin: 0 0 16px; }
+
+  /* ---------- funnel ---------- */
+  .funnel-wrap { margin: 6px 0 4px; }
+  .funnel-bar { display: flex; height: 34px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line-soft); }
+  .funnel-bar .seg { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; white-space: nowrap; overflow: hidden; }
+  .seg.alive { background: linear-gradient(90deg, var(--lime), var(--lime-bright)); color: #0b0f13; }
+  .seg.weak { background: var(--amber); color: #1a1206; }
+  .seg.dead { background: #3a2027; color: #e58ba0; }
+  .funnel-legend { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 12px; font-size: 0.88rem; color: var(--muted); }
+  .funnel-legend b { color: var(--text); }
+  .swatch { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .swatch.alive { background: var(--lime-bright); }
+  .swatch.weak { background: var(--amber); }
+  .swatch.dead { background: #e07856; }
+
+  /* ---------- venue table ---------- */
+  .vtable { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+  .vtable th, .vtable td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--line-soft); vertical-align: middle; }
+  .vtable th { color: var(--faint); font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; }
+  .vtable td.num, .vtable th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .vtable tr:last-child td { border-bottom: 0; }
+  .vtable td.venue { font-weight: 700; }
+  .vtable td.venue small { display: block; font-weight: 400; color: var(--faint); font-size: 0.76rem; }
+  .surv { font-weight: 800; color: var(--lime-bright); }
+  .surv.zero { color: var(--red); }
+  .surv.mid { color: var(--amber); }
+  .bar-cell { min-width: 130px; }
+  .bar-track { height: 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.07); overflow: hidden; }
+  .bar-track i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--lime), var(--purple)); }
+  .bar-track i.zero { background: rgba(255, 255, 255, 0.15); }
+  .table-scroll { overflow-x: auto; }
+  .cohort-switch { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .cohort-btn {
+    appearance: none; border: 1px solid var(--line); background: var(--panel); color: var(--muted);
+    font: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer;
+    padding: 8px 16px; border-radius: 999px;
+  }
+  .cohort-btn:hover { color: var(--text); border-color: var(--lime); }
+  .cohort-btn.active { background: var(--lime); border-color: var(--lime); color: #0b0f13; }
+
+  /* ---------- top survivors ---------- */
+  .surv-list { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .surv-card {
+    border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px;
+    background: rgba(0, 0, 0, 0.22); transition: border-color 0.18s ease, transform 0.18s ease;
+  }
+  .surv-card:hover { border-color: rgba(141, 198, 63, 0.5); transform: translateY(-2px); }
+  .surv-card .rank {
+    display: inline-block; font-size: 0.72rem; font-weight: 800; color: #0b0f13;
+    background: var(--lime); border-radius: 6px; padding: 1px 8px; margin-right: 8px;
+  }
+  .surv-card h4 { display: inline; margin: 0; font-size: 1rem; overflow-wrap: anywhere; }
+  .surv-card .dex {
+    font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    color: #d9b8ff; background: var(--purple-dim); border: 1px solid rgba(153, 69, 255, 0.4);
+    padding: 2px 8px; border-radius: 999px; white-space: nowrap; margin-left: 8px;
+  }
+  .surv-card dl { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; margin: 10px 0 12px; }
+  .surv-card dl div span { display: block; font-size: 0.66rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--faint); }
+  .surv-card dl div b { font-size: 0.92rem; font-variant-numeric: tabular-nums; }
+  .pool-link {
+    display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+    font-size: 0.86rem; font-weight: 700; color: var(--lime-bright);
+    border: 1px solid rgba(141, 198, 63, 0.45); background: var(--lime-dim);
+    padding: 7px 13px; border-radius: 999px;
+  }
+  .pool-link:hover { background: rgba(141, 198, 63, 0.25); text-decoration: none; }
+
+  /* ---------- what this means ---------- */
+  .means p { color: #c6d2cb; font-size: 0.98rem; margin: 0 0 12px; }
+  .means p b { color: var(--lime-bright); }
+  .means p .warn { color: var(--amber); font-weight: 700; }
+  .means ul { margin: 0; padding-left: 18px; color: #c6d2cb; font-size: 0.95rem; }
+  .means li { margin: 6px 0; }
+
+  /* ---------- method + caveats ---------- */
+  .caveats {
+    border: 1px solid rgba(240, 168, 50, 0.45); background: linear-gradient(180deg, rgba(240, 168, 50, 0.07), rgba(240, 168, 50, 0.03));
+    border-radius: var(--radius); padding: 22px; margin: 0 0 26px;
+  }
+  .caveats h2 { margin: 0 0 4px; font-size: 1.2rem; color: var(--amber); }
+  .caveats .caveat-sub { color: var(--muted); font-size: 0.9rem; margin: 0 0 14px; }
+  .caveats ul { margin: 0; padding-left: 18px; }
+  .caveats li { margin: 10px 0; font-size: 0.96rem; }
+  .caveats li b { color: var(--amber); }
+  .defs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 26px; }
+  .def { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: rgba(0, 0, 0, 0.22); }
+  .def b { display: block; font-size: 0.95rem; margin-bottom: 4px; }
+  .def b .n { color: var(--lime-bright); }
+  .def p { margin: 0; font-size: 0.88rem; color: var(--muted); }
+  .def p code { color: var(--text); font-size: 0.85rem; }
+  .method-note { color: var(--muted); font-size: 0.9rem; }
+  .method-note code { color: var(--text); font-size: 0.84rem; background: rgba(255,255,255,0.06); padding: 1px 5px; border-radius: 5px; }
+
+  footer { color: var(--faint); font-size: 0.85rem; padding: 10px 0 32px; border-top: 1px solid var(--line-soft); }
+  footer .wrap { padding-top: 18px; }
+  .empty {
+    color: var(--muted); background: var(--panel); border: 1px dashed var(--line);
+    border-radius: var(--radius); padding: 26px; text-align: center;
+  }
+
+  @media (max-width: 860px) {
+    .surv-list { grid-template-columns: 1fr; }
+    .defs { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .hero { padding-top: 30px; }
+    h1 { font-size: 1.9rem; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .top-link { display: none; }
+    .panel { padding: 18px 16px; }
+    .bar-cell { min-width: 90px; }
+    .vtable { font-size: 0.86rem; }
+    .vtable th:nth-child(4), .vtable td:nth-child(4),
+    .vtable th:nth-child(5), .vtable td:nth-child(5) { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pill .dot { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="wrap top-in">
+    <a class="brand" href="#">
+      <span class="brand-mark">λ</span>
+      <span><b>LAUNCHPAD SURVIVAL</b><i>SOLANA POOL STUDY</i></span>
+    </a>
+    <div class="top-right">
+      <span class="pill"><span class="dot"></span>SNAPSHOT</span>
+      <a class="top-link" href="https://www.geckoterminal.com/solana" target="_blank" rel="noopener">GeckoTerminal</a>
+      <a class="top-link" href="https://github.com/agungvg/longtail-launchpad-survival" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="badge">LONG TAIL HACKATHON — ANALYTICS, DATA &amp; MEDIA TRACK</span>
+    <h1>Most Solana pools die fast. <span class="accent">How fast depends on where they launch.</span></h1>
+    <p class="sub">Of the Solana pools created 7 and 30 days ago, how many still have real
+    liquidity today — and does it depend on the launch venue? Every number below is computed
+    from CoinGecko onchain data; nothing is estimated.</p>
+    <p class="takeaway" id="takeaway">Loading…</p>
+    <div class="stats" id="stats"></div>
+    <p class="meta" id="meta">Loading snapshot…</p>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+
+    <div class="section-head">
+      <h2>Survival by venue</h2>
+      <p>Same study, two cohorts. Switch between day 7 and day 30 — venues with fewer than 10 pools are grouped as “Other”.</p>
+    </div>
+    <div class="panel">
+      <div class="cohort-switch" role="group" aria-label="Cohort">
+        <button type="button" class="cohort-btn active" data-cohort="7d" aria-pressed="true">Day 7</button>
+        <button type="button" class="cohort-btn" data-cohort="30d" aria-pressed="false">Day 30</button>
+      </div>
+      <div class="table-scroll">
+        <table class="vtable" id="venue-table">
+          <thead><tr>
+            <th>Venue (DEX)</th><th class="num">Pools</th><th class="num">Alive</th>
+            <th class="num">Weak</th><th class="num">Dead</th>
+            <th class="num">Survival</th><th>Survival bar</th><th class="num">Median reserve</th>
+          </tr></thead>
+          <tbody><tr><td colspan="8">Loading…</td></tr></tbody>
+        </table>
+      </div>
+      <p class="method-note" id="venue-note" style="margin-top:14px"></p>
+    </div>
+
+    <div class="section-head">
+      <h2>The funnel</h2>
+      <p>From sampled pools to alive, weak and dead — exact thresholds in the Method section below.</p>
+    </div>
+    <div id="funnels"></div>
+
+    <div class="section-head">
+      <h2>Top survivors</h2>
+      <p>The largest pools still alive in each cohort, by reserve. Click through to GeckoTerminal for the live pool.</p>
+    </div>
+    <div class="panel">
+      <div class="cohort-switch" role="group" aria-label="Top survivors cohort">
+        <button type="button" class="cohort-btn surv-btn active" data-cohort="7d" aria-pressed="true">Day 7 survivors</button>
+        <button type="button" class="cohort-btn surv-btn" data-cohort="30d" aria-pressed="false">Day 30 survivors</button>
+      </div>
+      <div class="surv-list" id="survivors"></div>
+      <p class="method-note" id="survivors-note" style="margin-top:14px"></p>
+    </div>
+
+    <div class="section-head">
+      <h2>What this means</h2>
+      <p>Plain language, no jargon. Read the caveats below before quoting any number on this page.</p>
+    </div>
+    <div class="panel means" id="means"></div>
+
+    <div class="caveats" id="caveats">
+      <h2>⚠ Read this before you quote the numbers</h2>
+      <p class="caveat-sub">These limits change what the numbers mean. They are part of the result, not fine print.</p>
+      <ul id="caveat-list"></ul>
+    </div>
+
+    <div class="section-head">
+      <h2>Method &amp; definitions</h2>
+      <p>So a judge can reproduce the study from the public repo.</p>
+    </div>
+    <div class="defs" id="defs"></div>
+    <div class="panel">
+      <h3>How the data was collected</h3>
+      <p class="method-note" id="method"></p>
+      <p class="method-note">Source: CoinGecko Onchain API
+      (<code>GET /onchain/pools/megafilter</code>, Analyst plan) — one call per page, 20 pools per page,
+      <code>networks=solana</code>, sorted by creation time inside the age window, with <code>include=dex</code>.
+      No per-pool calls: the megafilter response already carries reserve, 24h volume, 24h transactions,
+      creation time and DEX. This page is a static snapshot — it never calls CoinGecko from your browser
+      and contains no API key. Collector: <code>collect.py</code> in the
+      <a href="https://github.com/agungvg/longtail-launchpad-survival">public repo</a>.</p>
+    </div>
+
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    Long Tail hackathon (CoinGecko API × Superteam, Analytics, Data &amp; Media track) · Built by @Agv992 ·
+    Data: CoinGecko. Not financial advice — a survival count is not a recommendation to buy.
+  </div>
+</footer>
+
+<script>
+let study = null;
+let venueCohort = "7d";
+let survCohort = "7d";
+
+function fmt(x) {
+  if (x === null || x === undefined) return "—";
+  return Number(x).toLocaleString(undefined, { maximumFractionDigits: 0 });
+}
+function money(x) {
+  if (x === null || x === undefined) return "—";
+  const n = Number(x);
+  if (n >= 1e9) return "$" + (n / 1e9).toFixed(2) + "B";
+  if (n >= 1e6) return "$" + (n / 1e6).toFixed(2) + "M";
+  if (n >= 1e3) return "$" + (n / 1e3).toFixed(1) + "k";
+  return "$" + n.toLocaleString(undefined, { maximumFractionDigits: 0 });
+}
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function cohort(key) { return (study.cohorts || []).find(c => c.cohort === key); }
+function poolAddr(a) { return String(a || "").replace(/^solana_/, ""); }
+
+function renderStats() {
+  const c7 = cohort("7d"), c30 = cohort("30d");
+  document.getElementById("stats").innerHTML =
+    '<div class="stat hero-stat"><b>' + (c7 ? c7.survival_pct : "—") + '<span class="small">%</span></b><span>survive to day 7</span><em>' +
+      (c7 ? c7.counts.alive + " of " + c7.n + " pools alive" : "") + '</em></div>' +
+    '<div class="stat hero-stat2"><b>' + (c30 ? c30.survival_pct : "—") + '<span class="small">%</span></b><span>survive to day 30</span><em>' +
+      (c30 ? c30.counts.alive + " of " + c30.n + " pools alive" : "") + '</em></div>' +
+    '<div class="stat"><b>' + (c7 ? fmt(c7.n) : "—") + '</b><span>day-7 sample</span><em>unique pools, deduped by address</em></div>' +
+    '<div class="stat"><b>' + (c30 ? fmt(c30.n) : "—") + '</b><span>day-30 sample</span><em>unique pools, deduped by address</em></div>';
+}
+
+function renderTakeaway() {
+  const c7 = cohort("7d"), c30 = cohort("30d");
+  if (!c7 || !c30) return;
+  document.getElementById("takeaway").innerHTML =
+    "Only <b>" + c7.survival_pct + "% of pools created 7 days ago</b> are still alive (" +
+    c7.counts.alive + " of " + c7.n + "). Day-30 survival looks higher at <b>" + c30.survival_pct +
+    "%</b> — <span class=\"warn\">do not read that as pools getting safer with age</span>: " +
+    "the two cohorts are different launch days, and dead pools vanish from the index. " +
+    "Where a pool lives matters far more than how old it is.";
+}
+
+function groupDex(rows) {
+  const big = rows.filter(r => r.n >= 10);
+  const small = rows.filter(r => r.n < 10);
+  if (!small.length) return big;
+  const other = { dex: "other", dex_name: "Other", n: 0, alive: 0, weak: 0, dead: 0, reserves: [], volumes: [] };
+  small.forEach(r => { other.n += r.n; other.alive += r.alive; other.weak += r.weak; other.dead += r.dead; });
+  other.survival_pct = other.n ? Math.round(1000 * other.alive / other.n) / 10 : 0;
+  other.median_reserve = null;
+  other.small_names = small.map(r => r.dex_name).join(", ");
+  return big.concat([other]);
+}
+
+function renderVenue() {
+  const c = cohort(venueCohort);
+  if (!c) return;
+  const rows = groupDex(c.by_dex || []);
+  document.querySelectorAll(".cohort-btn[data-cohort]").forEach(b => {
+    if (b.classList.contains("surv-btn")) return;
+    const on = b.dataset.cohort === venueCohort;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-pressed", String(on));
+  });
+  document.getElementById("venue-table").querySelector("tbody").innerHTML = rows.map(r => {
+    const cls = r.survival_pct === 0 ? "zero" : (r.survival_pct < 10 ? "mid" : "");
+    const sub = r.small_names ? "<small>" + esc(r.small_names) + " (n&lt;10 each)</small>" : "";
+    return "<tr><td class=\"venue\">" + esc(r.dex_name) + sub + "</td>" +
+      "<td class=\"num\">" + fmt(r.n) + "</td>" +
+      "<td class=\"num\">" + fmt(r.alive) + "</td>" +
+      "<td class=\"num\">" + fmt(r.weak) + "</td>" +
+      "<td class=\"num\">" + fmt(r.dead) + "</td>" +
+      "<td class=\"num surv " + cls + "\">" + r.survival_pct + "%</td>" +
+      "<td class=\"bar-cell\"><div class=\"bar-track\"><i class=\"" + (r.survival_pct === 0 ? "zero" : "") +
+        "\" style=\"width:" + Math.min(100, r.survival_pct) + "%\"></i></div></td>" +
+      "<td class=\"num\">" + (r.median_reserve == null ? "—" : money(r.median_reserve)) + "</td></tr>";
+  }).join("");
+  document.getElementById("venue-note").textContent =
+    c.label + " cohort: " + c.n + " unique pools created " + c.age_hours[0] + "–" + c.age_hours[1] +
+    " hours before the snapshot. Survival = alive ÷ pools in that venue. Median reserve is the median current reserve in USD.";
+}
+
+function renderFunnels() {
+  document.getElementById("funnels").innerHTML = (study.cohorts || []).map(c => {
+    const n = c.n || 1;
+    const pct = k => Math.round(1000 * c.counts[k] / n) / 10;
+    const w = k => Math.max(0, 100 * c.counts[k] / n);
+    return '<div class="panel"><h3>' + esc(c.label) + ' — ' + c.counts.alive + ' alive of ' + c.n +
+      ' sampled<span class="tag">SURVIVAL ' + c.survival_pct + '%</span></h3>' +
+      '<p class="panel-sub">Pools created ' + c.age_hours[0] + '–' + c.age_hours[1] + ' hours before the snapshot, judged on their state today.</p>' +
+      '<div class="funnel-wrap"><div class="funnel-bar">' +
+      '<div class="seg alive" style="width:' + w("alive") + '%">' + (pct("alive") >= 8 ? pct("alive") + "%" : "") + '</div>' +
+      '<div class="seg weak" style="width:' + w("weak") + '%">' + (pct("weak") >= 8 ? pct("weak") + "%" : "") + '</div>' +
+      '<div class="seg dead" style="width:' + w("dead") + '%">' + (pct("dead") >= 8 ? pct("dead") + "%" : "") + '</div>' +
+      '</div><div class="funnel-legend">' +
+      '<span><i class="swatch alive"></i><b>' + fmt(c.counts.alive) + ' alive</b> (' + pct("alive") + '%) — reserve ≥ $1,000 and ≥1 trade in 24h</span>' +
+      '<span><i class="swatch weak"></i><b>' + fmt(c.counts.weak) + ' weak</b> (' + pct("weak") + '%) — $100–$1,000 reserve, or no 24h trades</span>' +
+      '<span><i class="swatch dead"></i><b>' + fmt(c.counts.dead) + ' dead</b> (' + pct("dead") + '%) — reserve under $100</span>' +
+      '</div></div></div>';
+  }).join("");
+}
+
+function renderSurvivors() {
+  const c = cohort(survCohort);
+  document.querySelectorAll(".surv-btn").forEach(b => {
+    const on = b.dataset.cohort === survCohort;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-pressed", String(on));
+  });
+  const box = document.getElementById("survivors");
+  if (!c) { box.innerHTML = '<div class="empty">No survivor data.</div>'; return; }
+  const seen = new Set();
+  const list = (c.top_survivors || []).filter(p => {
+    const a = poolAddr(p.address);
+    if (seen.has(a)) return false;
+    seen.add(a);
+    return true;
+  });
+  if (!list.length) {
+    box.innerHTML = '<div class="empty">No pools in this cohort meet the “alive” bar — that itself is the finding.</div>';
+  } else {
+    box.innerHTML = list.map((p, i) =>
+      '<div class="surv-card"><span class="rank">#' + (i + 1) + '</span><h4>' + esc(p.name) + '</h4>' +
+      '<span class="dex">' + esc(p.dex_name) + '</span>' +
+      '<dl><div><span>Reserve</span><b>' + money(p.reserve_in_usd) + '</b></div>' +
+      '<div><span>Volume (24h)</span><b>' + money(p.volume_usd_h24) + '</b></div>' +
+      '<div><span>Created</span><b>' + esc((p.pool_created_at || "").slice(0, 10)) + '</b></div>' +
+      '<div><span>Pool</span><b>' + esc(poolAddr(p.address).slice(0, 8)) + '…</b></div></dl>' +
+      '<a class="pool-link" href="https://www.geckoterminal.com/solana/pools/' + esc(poolAddr(p.address)) +
+      '" target="_blank" rel="noopener">View pool on GeckoTerminal ↗</a></div>'
+    ).join("");
+  }
+  document.getElementById("survivors-note").textContent =
+    "Top " + list.length + " alive pools in the " + c.label + " cohort, ranked by current reserve. " +
+    "The day-30 list is dominated by large established-token pools — see the caveats.";
+}
+
+function renderMeans() {
+  const c7 = cohort("7d"), c30 = cohort("30d");
+  if (!c7 || !c30) return;
+  const best7 = (c7.by_dex || []).filter(r => r.n >= 10).slice().sort((a, b) => b.survival_pct - a.survival_pct)[0];
+  const worst7 = (c7.by_dex || []).filter(r => r.n >= 10).slice().sort((a, b) => a.survival_pct - b.survival_pct)[0];
+  const best30 = (c30.by_dex || []).filter(r => r.n >= 10).slice().sort((a, b) => b.survival_pct - a.survival_pct)[0];
+  document.getElementById("means").innerHTML =
+    "<p><b>Almost everything dies.</b> Of " + c7.n + " pools created a week ago, only " + c7.counts.alive +
+    " (" + c7.survival_pct + "%) still have at least $1,000 of reserve and a trade in the last day. " +
+    c7.counts.dead + " are already under $100 of reserve — effectively gone.</p>" +
+    "<p><b>Where a pool lives matters.</b> " +
+    (best7 ? "At day 7, " + esc(best7.dex_name) + " leads the larger venues at " + best7.survival_pct + "% survival (" +
+      best7.alive + " of " + best7.n + "), while " + esc(worst7.dex_name) + " is at " + worst7.survival_pct + "% (" +
+      worst7.alive + " of " + worst7.n + "). " : "") +
+    (best30 ? "At day 30, " + esc(best30.dex_name) + " leads at " + best30.survival_pct + "% — but read the caveat first: " +
+      "those survivors are mostly large established-token pools, not new launches." : "") + "</p>" +
+    "<p><span class=\"warn\">Do not turn this into a curve.</span> Day 7 and day 30 are two different launch days, " +
+    "not the same pools tracked over time. The day-30 number (" + c30.survival_pct + "%) is higher than day 7 (" +
+    c7.survival_pct + "%) — that is not pools getting safer with age. It is partly that dead pools vanish from " +
+    "the index entirely, so the older sample is missing its dead.</p>" +
+    "<ul><li>For a trader: a one-week-old pool with under $1,000 reserve and no recent trades is the normal case, not the exception.</li>" +
+    "<li>For a launcher: venue choice correlates with survival, but this study cannot say the venue caused it — different venues attract different tokens.</li>" +
+    "<li>For a researcher: the method is reproducible — <code>collect.py</code> re-runs the same megafilter query, and every figure on this page comes from <code>survival.json</code>.</li></ul>";
+}
+
+fetch("survival.json").then(r => r.json()).then(d => {
+  study = d;
+  const snap = d.generated_at_utc ? new Date(d.generated_at_utc) : null;
+  document.getElementById("meta").textContent =
+    "Snapshot: " + (snap ? snap.toUTCString() : "—") +
+    " · Data: CoinGecko Onchain API · Sample: unique pools per cohort (deduped by address)";
+  renderStats();
+  renderTakeaway();
+  renderVenue();
+  renderFunnels();
+  renderSurvivors();
+  renderMeans();
+  document.getElementById("caveat-list").innerHTML = (d.caveats && d.caveats.length ? d.caveats : [
+    "Day-7 and day-30 are different launch days, with different venue mixes — do NOT read them as one survival curve over time.",
+    "Day-30 survival is higher than day-7. That is not 'pools get safer with age': the two days differ, and pools that vanish from the index entirely never appear in the older sample, so the 30d figure is likely biased upward.",
+    "DEX is where the pool lives now, not necessarily where the token launched (e.g. a token can launch on pump.fun and its pool can live on Raydium). Shown as 'launch venue (DEX)'.",
+    "The 30d top-survivor list is dominated by large established-token pools (stablecoins etc.) whose pools happen to have been created 30 days ago — they are not memecoin launches.",
+    "Two snapshots, not daily tracking: a pool's fate between launch and the snapshot is not observed."
+  ]).map(c => "<li>" + esc(c) + "</li>").join("");
+  const defs = d.definitions || {};
+  document.getElementById("defs").innerHTML =
+    '<div class="def"><b><span class="n">Alive</span></b><p>' + esc(defs.alive || "") + '</p></div>' +
+    '<div class="def"><b><span class="n">Weak</span></b><p>' + esc(defs.weak || "") + '</p></div>' +
+    '<div class="def"><b><span class="n">Dead</span></b><p>' + esc(defs.dead || "") + '</p></div>' +
+    '<div class="def"><b><span class="n">Sample</span></b><p>' + esc(defs.sample || "") + '</p></div>';
+  document.getElementById("method").textContent = d.method || "";
+}).catch(() => {
+  document.getElementById("meta").textContent = "Could not load survival.json.";
+  document.getElementById("takeaway").textContent = "Could not load survival.json.";
+});
+
+document.querySelectorAll(".cohort-btn[data-cohort]").forEach(b => {
+  b.addEventListener("click", () => {
+    if (b.classList.contains("surv-btn")) { survCohort = b.dataset.cohort; renderSurvivors(); }
+    else { venueCohort = b.dataset.cohort; renderVenue(); }
+  });
+});
+</script>
+</body>
+</html>
