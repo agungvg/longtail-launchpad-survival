@@ -1,0 +1,15 @@
+Most Solana pools die fast. This is the Launchpad Survival Study — a dashboard that asks a simple question: of the Solana pools created seven and thirty days ago, how many still have real liquidity today — and does it depend on where they launched?
+
+The headline numbers are stark. Of one thousand three hundred eighty-nine pools created seven days ago, only seven point two percent are still alive. One hundred alive, nine hundred thirty-four weak, three hundred fifty-five dead — already under a hundred dollars of reserve.
+
+Day thirty looks better, at twenty-two percent. But do not read that as pools getting safer with age. Day seven and day thirty are different launch days, and dead pools vanish from the index entirely — so the older sample is missing its dead.
+
+Where a pool lives matters. At day seven, PumpSwap leads the big venues at twenty point four percent survival, Pump.fun is at six point three, and Meteora DAMM V2 is at zero — none of its hundred forty pools survived.
+
+The funnel tells the same story in one bar: most pools don't die slowly, they fade into weak — a little reserve, and no trades.
+
+Here are the survivors: the largest pools still alive at day seven. Real memecoin pools — the biggest holds just eighty-three thousand dollars of reserve. At day thirty, the top list looks very different: hundreds of millions in reserve. But those are established tokens — gold, stablecoins — not new launches.
+
+Everything on this page comes from CoinGecko's megafilter endpoint — one call per page, no estimates — and the method and the caveats are printed right on the page, because a number without its limits is a trap.
+
+Launchpad Survival Study. Built for the Long Tail hackathon, Analytics track. Live now at longtail-launchpad-survival dot vercel dot app.
