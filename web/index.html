@@ -226,6 +226,42 @@
   .method-note { color: var(--muted); font-size: 0.9rem; }
   .method-note code { color: var(--text); font-size: 0.84rem; background: rgba(255,255,255,0.06); padding: 1px 5px; border-radius: 5px; }
 
+  /* ---------- provenance ---------- */
+  .prov-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 0 0 16px; }
+  .prov-cell { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: rgba(0, 0, 0, 0.22); }
+  .prov-cell span { display: block; font-size: 0.66rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--faint); margin-bottom: 3px; }
+  .prov-cell b { font-size: 0.98rem; line-height: 1.35; }
+  .prov-cell em { display: block; font-style: normal; font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+  .call {
+    background: #05070a; border: 1px solid var(--line); border-radius: 12px;
+    padding: 14px 16px; margin: 0 0 14px; overflow-x: auto;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.84rem; line-height: 1.6; color: #cfe8a8; white-space: pre;
+  }
+  .call .cm { color: var(--faint); }
+  .prov-note { color: var(--muted); font-size: 0.9rem; margin: 0 0 8px; }
+  .prov-note b { color: var(--text); }
+  .prov-links { font-size: 0.9rem; color: var(--muted); margin: 12px 0 0; }
+  .prov-links a { font-weight: 700; }
+
+  /* ---------- raw-numbers details ---------- */
+  details.raw { border: 1px solid var(--line); border-radius: 12px; background: rgba(0, 0, 0, 0.22); margin-top: 16px; }
+  details.raw summary {
+    cursor: pointer; padding: 12px 16px; font-weight: 700; font-size: 0.92rem; color: var(--lime-bright);
+    list-style: none;
+  }
+  details.raw summary::-webkit-details-marker { display: none; }
+  details.raw summary::before { content: "▸ "; color: var(--lime); }
+  details.raw[open ] summary::before { content: "▾ "; }
+  details.raw .raw-body { padding: 0 16px 14px; }
+  details.raw .raw-body p { color: var(--muted); font-size: 0.86rem; margin: 0 0 10px; }
+  .addr { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.85rem; overflow-wrap: anywhere; }
+  .cantshow { margin: 18px 0 0; }
+  .cantshow h4 { margin: 0 0 6px; font-size: 0.98rem; color: var(--amber); }
+  .cantshow ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 0.9rem; }
+  .cantshow li { margin: 6px 0; }
+  .cantshow li b { color: var(--text); }
+
   footer { color: var(--faint); font-size: 0.85rem; padding: 10px 0 32px; border-top: 1px solid var(--line-soft); }
   footer .wrap { padding-top: 18px; }
   .empty {
@@ -236,6 +272,7 @@
   @media (max-width: 860px) {
     .surv-list { grid-template-columns: 1fr; }
     .defs { grid-template-columns: 1fr; }
+    .prov-grid { grid-template-columns: repeat(2, 1fr); }
   }
   @media (max-width: 640px) {
     .hero { padding-top: 30px; }
@@ -243,10 +280,12 @@
     .stats { grid-template-columns: repeat(2, 1fr); }
     .top-link { display: none; }
     .panel { padding: 18px 16px; }
+    .call { white-space: pre-wrap; word-break: break-word; font-size: 0.78rem; }
     .bar-cell { min-width: 90px; }
     .vtable { font-size: 0.86rem; }
     .vtable th:nth-child(4), .vtable td:nth-child(4),
-    .vtable th:nth-child(5), .vtable td:nth-child(5) { display: none; }
+    .vtable th:nth-child(5), .vtable td:nth-child(5),
+    .vtable th:nth-child(7), .vtable td:nth-child(7) { display: none; }
   }
   @media (prefers-reduced-motion: reduce) {
     .pill .dot { animation: none; }
@@ -263,6 +302,7 @@
     </a>
     <div class="top-right">
       <span class="pill"><span class="dot"></span>SNAPSHOT</span>
+      <a class="top-link" href="#provenance">Data provenance</a>
       <a class="top-link" href="https://www.geckoterminal.com/solana" target="_blank" rel="noopener">GeckoTerminal</a>
       <a class="top-link" href="https://github.com/agungvg/longtail-launchpad-survival" target="_blank" rel="noopener">GitHub</a>
     </div>
@@ -285,6 +325,46 @@
 <main>
   <div class="wrap">
 
+    <div class="section-head" id="provenance">
+      <h2>Data // CoinGecko</h2>
+      <p>Where every number on this page comes from — the same bar as the Backtester sibling.</p>
+    </div>
+    <div class="panel">
+      <div class="prov-grid">
+        <div class="prov-cell"><span>Snapshot — fixed, not live</span><b id="prov-snap">Loading…</b><em>Pools are judged as they were at that moment; nothing on this page updates.</em></div>
+        <div class="prov-cell"><span>Pools sampled</span><b id="prov-pools">Loading…</b><em>Unique pools, deduped by address. Day 7: launches 25–26 Nov 2026 · Day 30: launches 2–3 Nov 2026.</em></div>
+        <div class="prov-cell"><span>Endpoints</span><b>1 endpoint</b><em>CoinGecko Onchain API · Analyst plan. No other price or pool source.</em></div>
+        <div class="prov-cell"><span>Collection</span><b>Up to 25 pages × 20 pools per cohort</b><em>Fetch stops early when a page returns fewer than 20 pools. No per-pool calls.</em></div>
+      </div>
+      <div class="call">GET /onchain/pools/megafilter — cohort intake (the only endpoint used)
+  networks=solana · sort=pool_created_at_desc · include=dex · 20 pools / page
+  Day 7:  pool_created_hour_min/max = 168–174, 180–186, 186–192 (three 6h windows, merged)
+  Day 30: pool_created_hour_min/max = 720–744 (one 24h window)
+<span class="cm">  # pool_created_at_asc is NOT a valid sort (HTTP 400) — separate age windows are used instead.
+  # Pagination can return the same pool twice: only the first occurrence counts
+  # (the first 7d run saw 190 duplicate addresses across 500 rows).</span></div>
+      <p class="prov-note">Every number on this page came from <b>CoinGecko</b> — no other source. This page never calls CoinGecko from your browser; it reads the precomputed <code>web/survival.json</code> snapshot and contains no API key.</p>
+      <p class="prov-note"><b>Snapshot, not live prices.</b> Reserve, volume and trade counts are the pools' state at the snapshot time above. A pool's GeckoTerminal link shows its <b>live</b> state today, which may differ — that is expected, not an error.</p>
+      <p class="prov-links">Data: <a href="https://www.coingecko.com/" target="_blank" rel="noopener">CoinGecko</a> · Pool pages: <a href="https://www.geckoterminal.com/solana" target="_blank" rel="noopener">GeckoTerminal</a> · Reproduce it — <a href="https://github.com/agungvg/longtail-launchpad-survival/blob/master/collect.py" target="_blank" rel="noopener">collect.py</a> + <a href="https://github.com/agungvg/longtail-launchpad-survival/blob/master/web/survival.json" target="_blank" rel="noopener">survival.json</a> ↗</p>
+      <details class="raw">
+        <summary>Trace every number — raw counts behind the headlines</summary>
+        <div class="raw-body">
+          <p>Headline survival rates are alive ÷ n for that cohort. The table below is the exact input to every percentage on this page (from <code>survival.json</code>).</p>
+          <div class="table-scroll">
+            <table class="vtable" id="raw-table">
+              <thead><tr>
+                <th>Cohort</th><th class="num">Pools (n)</th><th class="num">Alive</th>
+                <th class="num">Weak</th><th class="num">Dead</th>
+                <th class="num">Survival</th><th class="num">Median reserve</th><th class="num">Median vol (24h)</th>
+              </tr></thead>
+              <tbody><tr><td colspan="8">Loading…</td></tr></tbody>
+            </table>
+          </div>
+          <p style="margin-top:10px">Alive = reserve ≥ $1,000 AND ≥1 trade in 24h. Weak = reserve $100–$1,000, or ≥ $1,000 with zero 24h trades. Dead = reserve &lt; $100. Medians are across all pools in the cohort. Launch windows: day 7 = 168–192h before the snapshot (25–26 Nov 2026); day 30 = 720–744h before the snapshot (2–3 Nov 2026).</p>
+        </div>
+      </details>
+    </div>
+
     <div class="section-head">
       <h2>Survival by venue</h2>
       <p>Same study, two cohorts. Switch between day 7 and day 30 — venues with fewer than 10 pools are grouped as “Other”.</p>
@@ -299,12 +379,28 @@
           <thead><tr>
             <th>Venue (DEX)</th><th class="num">Pools</th><th class="num">Alive</th>
             <th class="num">Weak</th><th class="num">Dead</th>
-            <th class="num">Survival</th><th>Survival bar</th><th class="num">Median reserve</th>
+            <th class="num">Survival</th><th>Survival bar</th><th class="num">Median reserve</th><th class="num">Median vol (24h)</th>
           </tr></thead>
-          <tbody><tr><td colspan="8">Loading…</td></tr></tbody>
+          <tbody><tr><td colspan="9">Loading…</td></tr></tbody>
         </table>
       </div>
       <p class="method-note" id="venue-note" style="margin-top:14px"></p>
+      <details class="raw">
+        <summary>All venues, including small samples (n &lt; 10) — nothing hidden inside “Other”</summary>
+        <div class="raw-body">
+          <p id="venue-all-note">Each venue below is shown individually, with its exact counts. Small samples (n &lt; 10) have wide uncertainty — a 100% or 0% rate on n=1 means one pool, not a venue verdict.</p>
+          <div class="table-scroll">
+            <table class="vtable" id="venue-all-table">
+              <thead><tr>
+                <th>Venue (DEX)</th><th class="num">Pools</th><th class="num">Alive</th>
+                <th class="num">Weak</th><th class="num">Dead</th>
+                <th class="num">Survival</th><th class="num">Median reserve</th><th class="num">Median vol (24h)</th>
+              </tr></thead>
+              <tbody><tr><td colspan="8">Loading…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </details>
     </div>
 
     <div class="section-head">
@@ -349,10 +445,22 @@
       <p class="method-note">Source: CoinGecko Onchain API
       (<code>GET /onchain/pools/megafilter</code>, Analyst plan) — one call per page, 20 pools per page,
       <code>networks=solana</code>, sorted by creation time inside the age window, with <code>include=dex</code>.
+      Day 7 merges three 6-hour windows (168–174h, 180–186h, 186–192h before the snapshot); day 30 is one
+      24-hour window (720–744h). Up to 25 pages per window; pagination can return the same pool twice, so
+      only the first occurrence counts (the first 7d run saw 190 duplicate addresses across 500 rows).
       No per-pool calls: the megafilter response already carries reserve, 24h volume, 24h transactions,
       creation time and DEX. This page is a static snapshot — it never calls CoinGecko from your browser
       and contains no API key. Collector: <code>collect.py</code> in the
-      <a href="https://github.com/agungvg/longtail-launchpad-survival">public repo</a>.</p>
+      <a href="https://github.com/agungvg/longtail-launchpad-survival">public repo</a>; computed data:
+      <a href="https://github.com/agungvg/longtail-launchpad-survival/blob/master/web/survival.json">web/survival.json</a>.</p>
+      <div class="cantshow">
+        <h4>What this study cannot show</h4>
+        <ul>
+          <li><b>No liquidity at launch.</b> The API gives each pool's <i>current</i> reserve, not a historical reserve series — survival is judged on the pool's state at the snapshot, not on how much it has lost since launch.</li>
+          <li><b>Pools removed from the index entirely never appear.</b> The study reports only on pools the API still returns at snapshot time, so the dead are undercounted in both cohorts — and more so at day 30.</li>
+          <li><b>Venue is where the pool lives now</b>, not necessarily where the token launched — see the caveats above. Correlation with venue is not proof the venue caused survival.</li>
+        </ul>
+      </div>
     </div>
 
   </div>
@@ -361,7 +469,8 @@
 <footer>
   <div class="wrap">
     Long Tail hackathon (CoinGecko API × Superteam, Analytics, Data &amp; Media track) · Built by @Agv992 ·
-    Data: CoinGecko. Not financial advice — a survival count is not a recommendation to buy.
+    Data: <a href="https://www.coingecko.com/" target="_blank" rel="noopener">CoinGecko</a> Onchain API · Pool pages: <a href="https://www.geckoterminal.com/solana" target="_blank" rel="noopener">GeckoTerminal</a> ·
+    Every figure on this page comes from <a href="https://github.com/agungvg/longtail-launchpad-survival/blob/master/web/survival.json" target="_blank" rel="noopener">web/survival.json</a> (snapshot 2026-12-03 15:00:25 UTC) · Not financial advice — a survival count is not a recommendation to buy.
   </div>
 </footer>
 
@@ -382,21 +491,41 @@ function money(x) {
   if (n >= 1e3) return "$" + (n / 1e3).toFixed(1) + "k";
   return "$" + n.toLocaleString(undefined, { maximumFractionDigits: 0 });
 }
+function moneyFull(x) {
+  if (x === null || x === undefined) return "—";
+  const n = Number(x);
+  if (n >= 1e6) return money(n);
+  return "$" + n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
 function esc(s) {
   return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 function cohort(key) { return (study.cohorts || []).find(c => c.cohort === key); }
 function poolAddr(a) { return String(a || "").replace(/^solana_/, ""); }
 
+function fmtUTC(d) {
+  const p = n => String(n).padStart(2, "0");
+  return d.getUTCFullYear() + "-" + p(d.getUTCMonth() + 1) + "-" + p(d.getUTCDate()) + " " +
+    p(d.getUTCHours()) + ":" + p(d.getUTCMinutes()) + ":" + p(d.getUTCSeconds()) + " UTC";
+}
+function fmtWIB(d) {
+  const w = new Date(d.getTime() + 7 * 3600 * 1000);
+  const p = n => String(n).padStart(2, "0");
+  return w.getUTCFullYear() + "-" + p(w.getUTCMonth() + 1) + "-" + p(w.getUTCDate()) + " " +
+    p(w.getUTCHours()) + ":" + p(w.getUTCMinutes()) + ":" + p(w.getUTCSeconds()) + " WIB";
+}
+
 function renderStats() {
   const c7 = cohort("7d"), c30 = cohort("30d");
   document.getElementById("stats").innerHTML =
     '<div class="stat hero-stat"><b>' + (c7 ? c7.survival_pct : "—") + '<span class="small">%</span></b><span>survive to day 7</span><em>' +
-      (c7 ? c7.counts.alive + " of " + c7.n + " pools alive" : "") + '</em></div>' +
+      (c7 ? c7.counts.alive + " of " + c7.n + " pools alive · alive = reserve ≥ $1,000 and ≥1 trade in 24h" : "") + '</em></div>' +
     '<div class="stat hero-stat2"><b>' + (c30 ? c30.survival_pct : "—") + '<span class="small">%</span></b><span>survive to day 30</span><em>' +
-      (c30 ? c30.counts.alive + " of " + c30.n + " pools alive" : "") + '</em></div>' +
-    '<div class="stat"><b>' + (c7 ? fmt(c7.n) : "—") + '</b><span>day-7 sample</span><em>unique pools, deduped by address</em></div>' +
-    '<div class="stat"><b>' + (c30 ? fmt(c30.n) : "—") + '</b><span>day-30 sample</span><em>unique pools, deduped by address</em></div>';
+      (c30 ? c30.counts.alive + " of " + c30.n + " pools alive · alive = reserve ≥ $1,000 and ≥1 trade in 24h" : "") + '</em></div>' +
+    '<div class="stat"><b>' + (c7 ? fmt(c7.n) : "—") + '</b><span>day-7 sample</span><em>unique pools, deduped by address · median reserve ' +
+      (c7 ? moneyFull(c7.median_reserve) : "—") + ' · median 24h volume ' + (c7 ? moneyFull(c7.median_volume_h24) : "—") + '</em></div>' +
+    '<div class="stat"><b>' + (c30 ? fmt(c30.n) : "—") + '</b><span>day-30 sample</span><em>unique pools, deduped by address · median reserve ' +
+      (c30 ? moneyFull(c30.median_reserve) : "—") + ' · median 24h volume ' + (c30 ? moneyFull(c30.median_volume_h24) : "—") + '</em></div>';
 }
 
 function renderTakeaway() {
@@ -443,11 +572,34 @@ function renderVenue() {
       "<td class=\"num surv " + cls + "\">" + r.survival_pct + "%</td>" +
       "<td class=\"bar-cell\"><div class=\"bar-track\"><i class=\"" + (r.survival_pct === 0 ? "zero" : "") +
         "\" style=\"width:" + Math.min(100, r.survival_pct) + "%\"></i></div></td>" +
-      "<td class=\"num\">" + (r.median_reserve == null ? "—" : money(r.median_reserve)) + "</td></tr>";
+      "<td class=\"num\">" + (r.median_reserve == null ? "—" : moneyFull(r.median_reserve)) + "</td>" +
+      "<td class=\"num\">" + (r.median_volume_h24 == null ? "—" : moneyFull(r.median_volume_h24)) + "</td></tr>";
   }).join("");
   document.getElementById("venue-note").textContent =
     c.label + " cohort: " + c.n + " unique pools created " + c.age_hours[0] + "–" + c.age_hours[1] +
-    " hours before the snapshot. Survival = alive ÷ pools in that venue. Median reserve is the median current reserve in USD.";
+    " hours before the snapshot (" + (c.cohort === "7d" ? "25–26 Nov 2026" : "2–3 Nov 2026") + "). " +
+    "Survival = alive ÷ pools in that venue (alive = reserve ≥ $1,000 and ≥1 trade in 24h). " +
+    "Median reserve and median 24h volume are medians across that venue's pools in this cohort — " +
+    "a $0 median volume means at least half the venue's pools had no 24h volume at the snapshot. " +
+    "Venues with fewer than 10 pools are grouped as “Other”; expand “All venues” below for each one individually.";
+  const allRows = (c.by_dex || []).slice().sort((a, b) => b.n - a.n);
+  const allBody = document.getElementById("venue-all-table").querySelector("tbody");
+  if (allBody) {
+    allBody.innerHTML = allRows.map(r => {
+      const cls = r.survival_pct === 0 ? "zero" : (r.survival_pct < 10 ? "mid" : "");
+      return "<tr><td class=\"venue\">" + esc(r.dex_name) + (r.n < 10 ? " <small style=\"color:var(--faint)\">(small sample)</small>" : "") + "</td>" +
+        "<td class=\"num\">" + fmt(r.n) + "</td>" +
+        "<td class=\"num\">" + fmt(r.alive) + "</td>" +
+        "<td class=\"num\">" + fmt(r.weak) + "</td>" +
+        "<td class=\"num\">" + fmt(r.dead) + "</td>" +
+        "<td class=\"num surv " + cls + "\">" + r.survival_pct + "%</td>" +
+        "<td class=\"num\">" + (r.median_reserve == null ? "—" : moneyFull(r.median_reserve)) + "</td>" +
+        "<td class=\"num\">" + (r.median_volume_h24 == null ? "—" : moneyFull(r.median_volume_h24)) + "</td></tr>";
+    }).join("");
+    document.getElementById("venue-all-note").textContent =
+      c.label + " cohort — all " + allRows.length + " venues in the sample, sorted by pools. " +
+      "Small samples (n < 10) have wide uncertainty: a 100% or 0% rate on n=1 means one pool, not a venue verdict.";
+  }
 }
 
 function renderFunnels() {
@@ -457,7 +609,8 @@ function renderFunnels() {
     const w = k => Math.max(0, 100 * c.counts[k] / n);
     return '<div class="panel"><h3>' + esc(c.label) + ' — ' + c.counts.alive + ' alive of ' + c.n +
       ' sampled<span class="tag">SURVIVAL ' + c.survival_pct + '%</span></h3>' +
-      '<p class="panel-sub">Pools created ' + c.age_hours[0] + '–' + c.age_hours[1] + ' hours before the snapshot, judged on their state today.</p>' +
+      '<p class="panel-sub">Pools created ' + c.age_hours[0] + '–' + c.age_hours[1] + ' hours before the snapshot (' +
+      (c.cohort === "7d" ? "25–26 Nov 2026" : "2–3 Nov 2026") + '), judged on their state at the snapshot.</p>' +
       '<div class="funnel-wrap"><div class="funnel-bar">' +
       '<div class="seg alive" style="width:' + w("alive") + '%">' + (pct("alive") >= 8 ? pct("alive") + "%" : "") + '</div>' +
       '<div class="seg weak" style="width:' + w("weak") + '%">' + (pct("weak") >= 8 ? pct("weak") + "%" : "") + '</div>' +
@@ -466,7 +619,10 @@ function renderFunnels() {
       '<span><i class="swatch alive"></i><b>' + fmt(c.counts.alive) + ' alive</b> (' + pct("alive") + '%) — reserve ≥ $1,000 and ≥1 trade in 24h</span>' +
       '<span><i class="swatch weak"></i><b>' + fmt(c.counts.weak) + ' weak</b> (' + pct("weak") + '%) — $100–$1,000 reserve, or no 24h trades</span>' +
       '<span><i class="swatch dead"></i><b>' + fmt(c.counts.dead) + ' dead</b> (' + pct("dead") + '%) — reserve under $100</span>' +
-      '</div></div></div>';
+      '</div></div>' +
+      '<p class="method-note" style="margin-top:12px">Median reserve ' + moneyFull(c.median_reserve) +
+      ' · median 24h volume ' + moneyFull(c.median_volume_h24) + ' across all ' + fmt(c.n) +
+      ' pools in this cohort (n=' + fmt(c.n) + '). A $0 median volume means at least half the pools had no 24h volume at the snapshot.</p></div>';
   }).join("");
 }
 
@@ -492,16 +648,19 @@ function renderSurvivors() {
     box.innerHTML = list.map((p, i) =>
       '<div class="surv-card"><span class="rank">#' + (i + 1) + '</span><h4>' + esc(p.name) + '</h4>' +
       '<span class="dex">' + esc(p.dex_name) + '</span>' +
-      '<dl><div><span>Reserve</span><b>' + money(p.reserve_in_usd) + '</b></div>' +
-      '<div><span>Volume (24h)</span><b>' + money(p.volume_usd_h24) + '</b></div>' +
-      '<div><span>Created</span><b>' + esc((p.pool_created_at || "").slice(0, 10)) + '</b></div>' +
-      '<div><span>Pool</span><b>' + esc(poolAddr(p.address).slice(0, 8)) + '…</b></div></dl>' +
+      '<dl><div><span>Reserve</span><b>' + moneyFull(p.reserve_in_usd) + '</b></div>' +
+      '<div><span>Volume (24h)</span><b>' + moneyFull(p.volume_usd_h24) + '</b></div>' +
+      '<div><span>Created</span><b>' + esc((p.pool_created_at || "").slice(0, 10)) + ' ' + esc((p.pool_created_at || "").slice(11, 16)) + ' UTC</b></div>' +
+      '<div><span>Pool</span><b class="addr" title="' + esc(poolAddr(p.address)) + '">' + esc(poolAddr(p.address).slice(0, 12)) + '…</b></div></dl>' +
       '<a class="pool-link" href="https://www.geckoterminal.com/solana/pools/' + esc(poolAddr(p.address)) +
       '" target="_blank" rel="noopener">View pool on GeckoTerminal ↗</a></div>'
     ).join("");
   }
+  const snapTxt = study.generated_at_utc ? fmtUTC(new Date(study.generated_at_utc)) : "the snapshot";
   document.getElementById("survivors-note").textContent =
-    "Top " + list.length + " alive pools in the " + c.label + " cohort, ranked by current reserve. " +
+    "Top " + list.length + " alive pools in the " + c.label + " cohort (n=" + c.n + "), ranked by reserve at the snapshot (" + snapTxt + "). " +
+    "Reserve and 24h volume are snapshot values, not live — the GeckoTerminal link shows the pool's live state, which may differ. " +
+    "Hover a pool address for the full address. " +
     "The day-30 list is dominated by large established-token pools — see the caveats.";
 }
 
@@ -519,7 +678,8 @@ function renderMeans() {
     (best7 ? "At day 7, " + esc(best7.dex_name) + " leads the larger venues at " + best7.survival_pct + "% survival (" +
       best7.alive + " of " + best7.n + "), while " + esc(worst7.dex_name) + " is at " + worst7.survival_pct + "% (" +
       worst7.alive + " of " + worst7.n + "). " : "") +
-    (best30 ? "At day 30, " + esc(best30.dex_name) + " leads at " + best30.survival_pct + "% — but read the caveat first: " +
+    (best30 ? "At day 30, " + esc(best30.dex_name) + " leads at " + best30.survival_pct + "% (" +
+      best30.alive + " of " + best30.n + ") — but read the caveat first: " +
       "those survivors are mostly large established-token pools, not new launches." : "") + "</p>" +
     "<p><span class=\"warn\">Do not turn this into a curve.</span> Day 7 and day 30 are two different launch days, " +
     "not the same pools tracked over time. The day-30 number (" + c30.survival_pct + "%) is higher than day 7 (" +
@@ -530,13 +690,37 @@ function renderMeans() {
     "<li>For a researcher: the method is reproducible — <code>collect.py</code> re-runs the same megafilter query, and every figure on this page comes from <code>survival.json</code>.</li></ul>";
 }
 
+function renderProvenance() {
+  const c7 = cohort("7d"), c30 = cohort("30d");
+  const snap = study.generated_at_utc ? new Date(study.generated_at_utc) : null;
+  document.getElementById("prov-snap").textContent =
+    snap ? fmtUTC(snap) + " · " + fmtWIB(snap) : "—";
+  const total = (c7 ? c7.n : 0) + (c30 ? c30.n : 0);
+  document.getElementById("prov-pools").textContent =
+    (c7 && c30) ? fmt(total) + " unique pools — " + fmt(c7.n) + " day-7 + " + fmt(c30.n) + " day-30" : "—";
+  document.getElementById("raw-table").querySelector("tbody").innerHTML = (study.cohorts || []).map(c =>
+    "<tr><td class=\"venue\">" + esc(c.label) + "</td>" +
+    "<td class=\"num\">" + fmt(c.n) + "</td>" +
+    "<td class=\"num\">" + fmt(c.counts.alive) + "</td>" +
+    "<td class=\"num\">" + fmt(c.counts.weak) + "</td>" +
+    "<td class=\"num\">" + fmt(c.counts.dead) + "</td>" +
+    "<td class=\"num surv\">" + c.survival_pct + "%</td>" +
+    "<td class=\"num\">" + moneyFull(c.median_reserve) + "</td>" +
+    "<td class=\"num\">" + moneyFull(c.median_volume_h24) + "</td></tr>"
+  ).join("");
+}
+
 fetch("survival.json").then(r => r.json()).then(d => {
   study = d;
   const snap = d.generated_at_utc ? new Date(d.generated_at_utc) : null;
+  const c7 = cohort("7d"), c30 = cohort("30d");
   document.getElementById("meta").textContent =
-    "Snapshot: " + (snap ? snap.toUTCString() : "—") +
-    " · Data: CoinGecko Onchain API · Sample: unique pools per cohort (deduped by address)";
+    "As of " + (snap ? fmtUTC(snap) + " (" + fmtWIB(snap) + ")" : "—") +
+    " · Source: CoinGecko Onchain API (Analyst plan), GET /onchain/pools/megafilter · Sample: " +
+    ((c7 && c30) ? fmt(c7.n + c30.n) + " unique pools — day 7 n=" + fmt(c7.n) + ", day 30 n=" + fmt(c30.n) : "unique pools per cohort") +
+    ", deduped by address · Static snapshot — numbers do not update";
   renderStats();
+  renderProvenance();
   renderTakeaway();
   renderVenue();
   renderFunnels();
